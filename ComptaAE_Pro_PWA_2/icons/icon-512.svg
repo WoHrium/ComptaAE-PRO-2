@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <text x="256" y="266" text-anchor="middle" dominant-baseline="middle"
+    font-family="-apple-system,sans-serif" font-weight="700" font-size="215" fill="#ffffff">C</text>
+  <text x="327" y="296" text-anchor="middle" dominant-baseline="middle"
+    font-family="-apple-system,sans-serif" font-weight="700" font-size="92" fill="#3b82f6">AE</text>
+  <circle cx="399" cy="133" r="46" fill="#22c55e"/>
+</svg>

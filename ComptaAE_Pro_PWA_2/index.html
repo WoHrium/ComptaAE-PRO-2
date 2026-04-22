@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f172a">
+<title>ComptaAE Pro</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#0f172a;--ink2:#334155;--ink3:#64748b;--ink4:#94a3b8;
+  --line:#e2e8f0;--line2:#f1f5f9;--surf:#fff;--bg:#f8fafc;
+  --acc:#2563eb;--accl:#3b82f6;--accp:#eff6ff;--accd:#1d4ed8;
+  --grn:#16a34a;--grnp:#f0fdf4;--grnb:#dcfce7;
+  --red:#dc2626;--redp:#fef2f2;--redb:#fee2e2;
+  --amb:#d97706;--ambp:#fffbeb;--ambb:#fef3c7;
+  --vio:#7c3aed;--viop:#f5f3ff;
+  --r:10px;--rs:7px;
+  --sh:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.1);
+  --sh2:0 4px 6px rgba(15,23,42,.07),0 2px 4px rgba(15,23,42,.06);
+  --bar:52px;--nav:62px
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden;font-size:15px}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:var(--ink);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .4s}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-logo{font-size:22px;font-weight:700;color:#fff;letter-spacing:-.3px}
+.splash-logo span{color:var(--accl)}
+.splash-sub{font-size:13px;color:rgba(255,255,255,.45)}
+.splash-spin{width:28px;height:28px;border:2.5px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+
+/* HEADER */
+.hdr{position:fixed;top:0;left:0;right:0;height:var(--bar);z-index:100;background:var(--ink);display:flex;align-items:center;padding:0 14px;gap:8px}
+.hdr-logo{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.3px;white-space:nowrap}
+.hdr-logo span{color:var(--accl)}
+.hdr-biz{font-size:11px;color:rgba(255,255,255,.4);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdr-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.hdr-yr{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;padding:4px 8px;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit}
+.hdr-yr option{background:#1e293b}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;transition:background .3s;flex-shrink:0}
+.sync-dot.saving{background:var(--amb);animation:pulse .8s infinite}
+.sync-dot.err{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;height:var(--nav);background:var(--surf);border-top:1px solid var(--line);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;cursor:pointer;color:var(--ink4);font-size:10px;font-weight:500;padding:5px 2px;position:relative;transition:color .15s}
+.nb svg{width:22px;height:22px;stroke-width:1.7;flex-shrink:0}
+.nb.on{color:var(--acc)}.nb.on svg{transform:scale(1.08)}
+.nb-badge{position:absolute;top:6px;right:calc(50% - 14px);background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:99px;display:none}
+.nb-badge.show{display:block}
+
+/* MAIN */
+.main{padding-top:var(--bar);padding-bottom:calc(var(--nav)+4px)}
+.page{display:none}.page.on{display:block}
+.inn{padding:13px;max-width:640px;margin:0 auto}
+
+/* SUB TABS */
+.stabs{display:flex;overflow-x:auto;scrollbar-width:none;gap:4px;padding:8px 13px 0;background:var(--surf);border-bottom:1px solid var(--line);position:sticky;top:var(--bar);z-index:90}
+.stabs::-webkit-scrollbar{display:none}
+.st{flex:none;padding:7px 14px;font-size:12px;font-weight:600;border:none;cursor:pointer;color:var(--ink3);background:transparent;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;border-radius:6px 6px 0 0}
+.st.on{color:var(--acc);border-bottom-color:var(--acc);background:var(--accp)}
+.sp{display:none}.sp.on{display:block}
+
+/* CARDS */
+.card{background:var(--surf);border-radius:var(--r);border:1px solid var(--line);padding:15px;margin-bottom:11px}
+.ct{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:11px}
+
+/* KPI */
+.kg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.kpi{background:var(--surf);border-radius:var(--r);border:1px solid var(--line);padding:13px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi.b::before{background:var(--acc)}.kpi.g::before{background:var(--grn)}.kpi.r::before{background:var(--red)}.kpi.a::before{background:var(--amb)}
+.kl{font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.kv{font-size:19px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.ks{font-size:11px;color:var(--ink4);margin-top:4px}
+.kpi.b .kv{color:var(--acc)}.kpi.g .kv{color:var(--grn)}.kpi.r .kv{color:var(--red)}.kpi.a .kv{color:var(--amb)}
+
+/* TABLE */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--ink);color:#fff;padding:9px 11px;text-align:left;font-weight:600;font-size:11px;white-space:nowrap;letter-spacing:.2px}
+td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:13px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--accp)}
+
+/* BADGES */
+.bd{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
+.bd.g{background:var(--grnb);color:var(--grn)}.bd.r{background:var(--redb);color:var(--red)}.bd.a{background:var(--ambb);color:var(--amb)}.bd.gy{background:var(--line2);color:var(--ink3)}.bd.b{background:var(--accp);color:var(--acc)}
+.act{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700}
+.act.v{background:#eff6ff;color:#1d4ed8}.act.m{background:#f0fdf4;color:#15803d}.act.n{background:#fff7ed;color:#c2410c}.act.c{background:var(--line2);color:var(--ink3)}
+
+/* DATE CHIPS */
+.dc{padding:1px 7px;border-radius:99px;font-size:10px;font-weight:600;display:inline-block;white-space:nowrap}
+.dc.t{background:var(--accp);color:var(--acc)}.dc.p{background:var(--line2);color:var(--ink3)}.dc.s{background:#fff7ed;color:#c2410c}.dc.l{background:var(--redb);color:var(--red)}
+
+/* FORMS */
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fg{display:flex;flex-direction:column;gap:4px}.fg.fw{grid-column:1/-1}
+label{font-size:12px;font-weight:600;color:var(--ink2)}
+input,select{padding:9px 11px;border:1.5px solid var(--line);border-radius:var(--rs);font-size:14px;font-family:inherit;background:var(--surf);color:var(--ink);width:100%;transition:border-color .15s,-webkit-appearance none;-webkit-appearance:none}
+input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 15px;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;min-height:38px;font-family:inherit}
+.bp{background:var(--acc);color:#fff}.bp:hover{background:var(--accd)}
+.bg{background:var(--grn);color:#fff}.bg:hover{opacity:.9}
+.br{background:var(--redp);color:var(--red);border:1px solid var(--redb)}.br:hover{background:var(--red);color:#fff}
+.bgy{background:var(--surf);color:var(--ink2);border:1.5px solid var(--line)}.bgy:hover{background:var(--line2)}
+.bsm{padding:5px 10px;font-size:11px;min-height:28px}
+.brow{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+
+/* PROGRESS */
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0}
+.pb{height:100%;border-radius:3px;transition:width .5s}
+
+/* ALERTS */
+.al{padding:10px 12px;border-radius:var(--rs);font-size:13px;margin-bottom:9px;display:flex;align-items:flex-start;gap:7px;line-height:1.5;border-left:3px solid}
+.al.w{background:var(--ambp);color:var(--amb);border-color:var(--amb)}.al.i{background:var(--accp);color:var(--acc);border-color:var(--acc)}.al.d{background:var(--redp);color:var(--red);border-color:var(--red)}.al.s{background:var(--grnp);color:var(--grn);border-color:var(--grn)}
+
+/* EMPTY */
+.emp{text-align:center;padding:30px 14px;color:var(--ink4)}
+.emp-i{font-size:28px;margin-bottom:7px;opacity:.5}
+
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:300;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.ov.on{display:flex}
+.mo{background:var(--surf);border-radius:16px 16px 0 0;padding:18px;width:100%;max-width:640px;max-height:93vh;overflow-y:auto;animation:slideUp .22s cubic-bezier(.4,0,.2,1);padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.mt{font-size:16px;font-weight:700}
+.mx{background:var(--line2);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--ink3);display:flex;align-items:center;justify-content:center}
+
+/* CHART */
+.cw{width:100%;height:160px}
+canvas{width:100%!important;height:100%!important;display:block}
+
+/* TVA BANNER */
+.prov{background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fde68a;border-radius:var(--r);padding:13px 14px;margin-bottom:11px}
+
+/* ACTIVITY FILTER */
+.aff{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px}
+.ap{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--line);background:var(--surf);color:var(--ink3);transition:all .15s}
+.ap.on{border-color:transparent}
+.ap.all.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ap.v.on{background:#eff6ff;color:var(--acc);border-color:#bfdbfe}
+.ap.m.on{background:#f0fdf4;color:var(--grn);border-color:#bbf7d0}
+.ap.n.on{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+
+/* AI UPLOAD */
+.upz{background:var(--surf);border:2px dashed var(--line);border-radius:var(--r);padding:26px 14px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:11px;position:relative}
+.upz:hover,.upz.drag{border-color:var(--acc);background:var(--accp)}
+.upz input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.pvb{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;margin-bottom:11px;display:none;align-items:center;gap:9px}
+.pvb.on{display:flex}
+.pth{width:42px;height:42px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--line2);flex-shrink:0;overflow:hidden}
+.pth img{width:100%;height:100%;object-fit:cover}
+.spw{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:22px;text-align:center;margin-bottom:11px;display:none}
+.spw.on{display:block}
+.spin{width:30px;height:30px;border:2.5px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 9px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* AI RESULT */
+.air{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);margin-bottom:11px;overflow:hidden;display:none}
+.air.on{display:block}
+.aih{background:var(--ink);color:#fff;padding:13px 15px;display:flex;align-items:center;gap:9px}
+.asec{padding:13px 15px;border-bottom:1px solid var(--line)}
+.asec:last-child{border-bottom:none}
+.asect{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ib{background:var(--line2);border-radius:var(--rs);padding:9px 11px}
+.ibl{font-size:10px;color:var(--ink4);font-weight:600;text-transform:uppercase;margin-bottom:2px}
+.ibv{font-size:13px;font-weight:600}
+.dcl{border-radius:var(--rs);padding:11px 13px;display:flex;align-items:flex-start;gap:9px}
+.dcl.oui{background:var(--redp);border-left:3px solid var(--red)}.dcl.non{background:var(--grnp);border-left:3px solid var(--grn)}.dcl.par{background:var(--ambp);border-left:3px solid var(--amb)}
+.acl{display:flex;flex-direction:column;gap:6px}
+.aci{padding:9px 12px;border-radius:var(--rs);font-size:13px;line-height:1.5;display:flex;align-items:flex-start;gap:8px}
+.aci.urg{background:var(--redp);border-left:3px solid var(--red)}.aci.imp{background:var(--ambp);border-left:3px solid var(--amb)}.aci.ok{background:var(--grnp);border-left:3px solid var(--grn)}.aci.inf{background:var(--accp);border-left:3px solid var(--acc)}
+.aci strong{display:block;font-weight:700;margin-bottom:2px}
+
+/* CHAT */
+.chatb{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);margin-bottom:11px;overflow:hidden;display:none}
+.chatb.on{display:block}
+.chh{padding:10px 13px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink2)}
+.chm{padding:11px 13px;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto}
+.msg{padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.55;max-width:90%;word-break:break-word}
+.msg.u{background:var(--ink);color:#fff;align-self:flex-end;border-radius:10px 10px 2px 10px}
+.msg.a{background:var(--line2);align-self:flex-start;border-radius:2px 10px 10px 10px}
+.chf{display:flex;gap:7px;padding:9px 13px;border-top:1px solid var(--line)}
+.chf input{flex:1;min-width:0;font-size:13px;padding:8px 11px}
+.chsnd{background:var(--acc);color:#fff;border:none;border-radius:var(--rs);padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;min-height:36px}
+
+/* OPTIM */
+.ocard{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.och{padding:12px 14px;display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none}
+.och h3{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.ocb{padding:0 14px 13px;font-size:13px;line-height:1.65;display:none}
+.ocb.on{display:block}
+.tl{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:7px}
+.tl li{display:flex;gap:8px;padding:8px 10px;background:var(--line2);border-radius:var(--rs);font-size:13px;line-height:1.5}
+.tl li::before{content:attr(data-i);font-size:14px;flex-shrink:0;margin-top:1px}
+.chv{color:var(--ink4);transition:transform .2s;font-size:11px;flex-shrink:0}
+.chv.on{transform:rotate(180deg)}
+.otag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700}
+.otag.v{background:#eff6ff;color:#1d4ed8}.otag.m{background:#f0fdf4;color:#15803d}.otag.g{background:var(--viop);color:var(--vio)}.otag.f{background:var(--ambp);color:var(--amb)}
+.svp{background:var(--grnp);color:var(--grn);border:1px solid var(--grnb);padding:3px 8px;border-radius:99px;font-size:10px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.oph{background:var(--ink);padding:16px;text-align:center}
+.oph h2{font-size:15px;font-weight:700;color:#fff;margin-bottom:2px;letter-spacing:-.2px}
+.oph p{font-size:12px;color:rgba(255,255,255,.45)}
+.qbtns{padding:12px;display:flex;flex-direction:column;gap:5px}
+.qb{background:var(--line2);border:1px solid var(--line);border-radius:var(--rs);padding:10px 12px;font-size:13px;text-align:left;cursor:pointer;transition:.15s;width:100%;font-family:inherit;color:var(--ink)}
+.qb:hover{background:var(--accp);border-color:#bfdbfe;color:var(--acc)}
+.ocm{padding:11px 13px;display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto}
+.ocf{display:flex;gap:7px;padding:9px 13px;border-top:1px solid var(--line)}
+.ocf input{flex:1;min-width:0;font-size:13px;padding:8px 11px}
+
+/* NEWS */
+.ncat{display:flex;overflow-x:auto;scrollbar-width:none;gap:5px;padding:10px 13px;background:var(--surf);border-bottom:1px solid var(--line);align-items:center}
+.ncat::-webkit-scrollbar{display:none}
+.nf{flex:none;padding:5px 12px;border-radius:99px;font-size:11px;font-weight:600;border:1.5px solid var(--line);background:var(--surf);color:var(--ink3);cursor:pointer;transition:.15s}
+.nf.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nc{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;margin-bottom:10px}
+.nc-cat{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px}
+.nc-cat.fiscal{background:var(--accp);color:var(--acc)}.nc-cat.social{background:var(--grnp);color:var(--grn)}.nc-cat.juridique{background:var(--viop);color:var(--vio)}.nc-cat.pratique{background:var(--ambp);color:var(--amb)}.nc-cat.marche{background:#fdf2f8;color:#be185d}
+.nc-title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px;line-height:1.4}
+.nc-sub{font-size:12px;color:var(--ink4);margin-bottom:6px;font-weight:500}
+.nc-body{font-size:13px;color:var(--ink2);line-height:1.6}
+.nc-action{background:var(--accp);border-radius:var(--rs);padding:8px 11px;margin-top:9px;font-size:12px;color:var(--accd)}
+.nc-foot{display:flex;justify-content:space-between;margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:11px;color:var(--ink4)}
+
+/* HIST */
+.hist-item{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}
+.hist-item:last-child{border-bottom:none}
+
+.dots::after{content:'';animation:dt .9s infinite steps(4)}
+@keyframes dt{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}100%{content:'...'}}
+
+@media(max-width:380px){.kv{font-size:16px}.fg2{grid-template-columns:1fr}.ig{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-spin"></div>
+  <div class="splash-logo">Compta<span>AE</span> Pro</div>
+  <div class="splash-sub" id="splash-msg">Chargement de vos données…</div>
+</div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
+    <div>
+      <div class="hdr-logo">Compta<span>AE</span> Pro</div>
+      <div class="hdr-biz" id="biz">VTC · Immobilier · Manutention</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="sync-dot" id="sync-dot" title="Synchronisé"></div>
+    <select class="hdr-yr" id="ysel" onchange="setYr(this.value)"></select>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- HOME -->
+  <div id="ph" class="page on">
+    <div class="inn">
+      <div class="kg" id="kh"></div>
+      <div class="prov" id="pvh"></div>
+      <div class="aff" id="aff">
+        <span class="ap all on" onclick="setAF('all',this)">Tout</span>
+        <span class="ap v" onclick="setAF('VTC',this)">🚗 VTC</span>
+        <span class="ap m" onclick="setAF('Immobilier',this)">🏠 Immo</span>
+        <span class="ap n" onclick="setAF('Manutention',this)">📦 Manut.</span>
+      </div>
+      <div class="card"><div class="ct">Évolution du CA</div><div class="cw"><canvas id="ch"></canvas></div></div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:13px 15px 10px"><div class="ct" style="margin:0">Récapitulatif mensuel</div></div>
+        <div class="tw"><table id="th"></table></div>
+      </div>
+      <div class="card"><div class="ct">Alertes</div><div id="alh"></div></div>
+    </div>
+  </div>
+
+  <!-- COMPTA -->
+  <div id="pc" class="page">
+    <div class="stabs">
+      <button class="st on" onclick="showSub('c','rev',this)">Revenus</button>
+      <button class="st" onclick="showSub('c','dep',this)">Dépenses</button>
+      <button class="st" onclick="showSub('c','fac',this)">Factures</button>
+    </div>
+    <div id="c-rev" class="sp on"><div class="inn">
+      <div class="brow" style="margin:0 0 11px"><button class="btn bp" onclick="openMod('mr')">+ Revenu</button><button class="btn bgy" onclick="expCSV('revenus')">↓ CSV</button></div>
+      <div class="kg" id="kr"></div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:10px 13px;display:flex;gap:7px;flex-wrap:wrap">
+          <input type="text" placeholder="Rechercher…" id="qr" oninput="renRev()" style="flex:1;min-width:100px;font-size:13px;padding:7px 10px">
+          <select id="frmois" onchange="renRev()" style="font-size:12px;padding:7px 8px"><option value="">Mois</option></select>
+          <select id="fract" onchange="renRev()" style="font-size:12px;padding:7px 8px"><option value="">Activité</option><option>VTC</option><option>Immobilier</option><option>Manutention</option><option>Autre</option></select>
+        </div>
+        <div class="tw"><table id="tr"></table></div>
+      </div>
+    </div></div>
+    <div id="c-dep" class="sp"><div class="inn">
+      <div class="brow" style="margin:0 0 11px"><button class="btn bp" onclick="openMod('md')">+ Dépense</button><button class="btn bgy" onclick="expCSV('depenses')">↓ CSV</button></div>
+      <div class="kg" id="kd"></div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:10px 13px;display:flex;gap:7px;flex-wrap:wrap">
+          <input type="text" placeholder="Rechercher…" id="qd" oninput="renDep()" style="flex:1;min-width:100px;font-size:13px;padding:7px 10px">
+          <select id="fdcat" onchange="renDep()" style="font-size:12px;padding:7px 8px"><option value="">Catégorie</option></select>
+        </div>
+        <div class="tw"><table id="td"></table></div>
+      </div>
+    </div></div>
+    <div id="c-fac" class="sp"><div class="inn">
+      <div class="brow" style="margin:0 0 11px"><button class="btn bp" onclick="openMod('mf')">+ Facture</button><button class="btn bgy" onclick="expCSV('factures')">↓ CSV</button></div>
+      <div class="kg" id="kf"></div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:10px 13px;display:flex;gap:7px;flex-wrap:wrap">
+          <input type="text" placeholder="Rechercher…" id="qf" oninput="renFac()" style="flex:1;min-width:100px;font-size:13px;padding:7px 10px">
+          <select id="ffst" onchange="renFac()" style="font-size:12px;padding:7px 8px"><option value="">Statut</option><option>Payée</option><option>En attente</option><option>En retard</option></select>
+        </div>
+        <div class="tw"><table id="tf"></table></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- IA -->
+  <div id="pi" class="page">
+    <div class="stabs">
+      <button class="st on" onclick="showSub('i','doc',this)">Analyser document</button>
+      <button class="st" onclick="showSub('i','opt',this)">Optimiser</button>
+    </div>
+    <div id="i-doc" class="sp on"><div class="inn">
+      <div class="upz" id="upz">
+        <input type="file" id="finp" accept="image/*,.pdf" onchange="handleFile(this.files[0])">
+        <div style="font-size:30px;margin-bottom:7px">📄</div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:3px">Dépose un document</div>
+        <div style="font-size:12px;color:var(--ink4)">Facture · Reçu · Courrier URSSAF · Contrat · Relevé</div>
+        <div style="display:flex;gap:5px;justify-content:center;margin-top:9px">
+          <span style="background:var(--line2);color:var(--ink3);padding:3px 8px;border-radius:99px;font-size:11px;font-weight:600">PDF</span>
+          <span style="background:var(--line2);color:var(--ink3);padding:3px 8px;border-radius:99px;font-size:11px;font-weight:600">JPG/PNG</span>
+          <span style="background:var(--line2);color:var(--ink3);padding:3px 8px;border-radius:99px;font-size:11px;font-weight:600">Photo</span>
+        </div>
+      </div>
+      <div class="pvb" id="pvb">
+        <div class="pth" id="pth">📄</div>
+        <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="pn">—</div><div style="font-size:11px;color:var(--ink4);margin-top:2px" id="pm">—</div></div>
+        <button class="btn bgy bsm" onclick="clearFile()">✕</button>
+        <button class="btn bp bsm" id="banz" onclick="doAn()">Analyser</button>
+      </div>
+      <div class="spw" id="spw"><div class="spin"></div><div style="font-size:13px;color:var(--ink4)" id="spm">Lecture…</div></div>
+      <div class="air" id="airr">
+        <div class="aih"><div style="font-size:22px" id="aico">📄</div><div><div style="font-size:14px;font-weight:700" id="aitt">—</div><div style="font-size:12px;opacity:.65;margin-top:2px" id="aisb">—</div></div></div>
+        <div id="aibody"></div>
+      </div>
+      <div class="chatb" id="chatd">
+        <div class="chh">💬 Questions sur ce document</div>
+        <div class="chm" id="chatdm"></div>
+        <div class="chf"><input id="chatdi" placeholder="C'est déductible ? Quand payer ?" onkeydown="if(event.key==='Enter')sendDocMsg()"><button class="chsnd" id="chatdsnd" onclick="sendDocMsg()">Envoyer</button></div>
+      </div>
+      <div class="card"><div class="ct">Historique analyses</div><div id="histl"><div class="emp"><div class="emp-i">📂</div>Aucun document analysé</div></div></div>
+    </div></div>
+    <div id="i-opt" class="sp"><div class="inn">
+      <div class="ocard">
+        <div class="oph"><h2>Conseiller IA Personnel</h2><p>VTC · Immobilier · Manutention</p></div>
+        <div class="qbtns" id="qbtns">
+          <button class="qb" onclick="askOpt(this.dataset.q)" data-q="Quelles déductions fiscales sont disponibles pour les chauffeurs VTC en France ?">🚗 Déductions fiscales VTC</button>
+          <button class="qb" onclick="askOpt(this.dataset.q)" data-q="Comment optimiser mes revenus de conseiller immobilier mandataire ?">🏠 Optimiser revenus immobilier</button>
+          <button class="qb" onclick="askOpt(this.dataset.q)" data-q="Puis-je cumuler VTC, immobilier et manutention sans risque légal en France ?">📦 Cumuler les 3 activités ?</button>
+          <button class="qb" onclick="askOpt(this.dataset.q)" data-q="Comment réduire légalement mes charges URSSAF en tant qu'auto-entrepreneur ?">💸 Réduire les charges URSSAF</button>
+          <button class="qb" onclick="askOpt(this.dataset.q)" data-q="Dois-je créer une SASU ou EURL pour optimiser ma fiscalité ? À partir de quel CA ?">🏢 Quand passer en société ?</button>
+          <button class="qb" onclick="askOpt(this.dataset.q)" data-q="Comment gérer ma trésorerie et anticiper les impôts avec 3 activités différentes ?">💡 Gérer la trésorerie</button>
+        </div>
+        <div class="ocm" id="ocm" style="display:none"></div>
+        <div class="ocf"><input id="oci" placeholder="Ta question au conseiller IA…" onkeydown="if(event.key==='Enter')sendOpt()"><button class="chsnd" id="ocsnd" onclick="sendOpt()">Envoyer</button></div>
+      </div>
+      <div id="optips"></div>
+    </div></div>
+  </div>
+
+  <!-- NEWS -->
+  <div id="pn" class="page">
+    <div class="ncat">
+      <button class="nf on" onclick="setNF('all',this)">Tout</button>
+      <button class="nf" onclick="setNF('fiscal',this)">📊 Fiscal</button>
+      <button class="nf" onclick="setNF('social',this)">🏛️ Social</button>
+      <button class="nf" onclick="setNF('juridique',this)">⚖️ Juridique</button>
+      <button class="nf" onclick="setNF('pratique',this)">💡 Pratique</button>
+      <button class="nf" onclick="setNF('marche',this)">📈 Marché</button>
+      <button class="btn bgy bsm" style="flex-shrink:0;margin-left:auto" onclick="loadNews(true)">↺</button>
+    </div>
+    <div class="inn" id="news-body">
+      <div class="emp"><div class="spin" style="margin:0 auto 10px"></div>Chargement…</div>
+    </div>
+  </div>
+
+  <!-- PLUS -->
+  <div id="pp" class="page">
+    <div class="stabs">
+      <button class="st on" onclick="showSub('p','cot',this)">Cotisations</button>
+      <button class="st" onclick="showSub('p','par',this)">Paramètres</button>
+    </div>
+    <div id="p-cot" class="sp on"><div class="inn">
+      <div class="card" style="padding:0;overflow:hidden"><div style="padding:13px 15px 11px"><div class="ct" style="margin:0">Taux URSSAF en vigueur</div></div><div class="tw"><table id="ttaux"></table></div></div>
+      <div class="card"><div class="ct">Déclarations trimestrielles</div><div id="trimg"></div></div>
+      <div class="card"><div class="ct">Seuil franchise TVA</div><div id="seuilg"></div></div>
+      <div class="card"><div class="ct">Obligations spécifiques</div>
+        <ul class="tl">
+          <li data-i="🪪">Carte professionnelle VTC — renouvellement tous les 5 ans</li>
+          <li data-i="🔍">Visite technique annuelle véhicule VTC obligatoire</li>
+          <li data-i="🛡️">Assurance RC Pro + transport de personnes obligatoire</li>
+          <li data-i="📱">Uber/Bolt déclarent ton CA à l'URSSAF — vérifie la cohérence</li>
+          <li data-i="🏠">Conseil immo : carte T ou mandataire agréé (loi Hoguet)</li>
+          <li data-i="📦">Manutention : vérifier besoin de licence transport selon volume</li>
+        </ul>
+      </div>
+    </div></div>
+    <div id="p-par" class="sp"><div class="inn">
+      <div class="card">
+        <div class="ct">Mon entreprise</div>
+        <div class="fg2">
+          <div class="fg fw"><label>Nom / Prénom</label><input id="pnom" placeholder="Jean Dupont"></div>
+          <div class="fg"><label>SIRET</label><input id="psir" placeholder="000 000 000 00000"></div>
+          <div class="fg"><label>Email pro</label><input type="email" id="pmai"></div>
+          <div class="fg fw"><label>Adresse</label><input id="padr"></div>
+          <div class="fg"><label>N° carte VTC</label><input id="pvtc"></div>
+          <div class="fg"><label>Réseau immobilier</label><input id="pimm" placeholder="IAD, Safti…"></div>
+        </div>
+        <div class="brow"><button class="btn bp" onclick="saveP()">Enregistrer</button></div>
+      </div>
+      <div class="card">
+        <div class="ct">Stockage cloud</div>
+        <div class="al i">Vos données sont automatiquement synchronisées entre vos sessions. Le point vert en haut indique que tout est sauvegardé.</div>
+        <div class="brow">
+          <button class="btn bgy" onclick="expAll()">Export JSON</button>
+          <button class="btn bgy" onclick="el('impf').click()">Import JSON</button>
+          <button class="btn br" onclick="clearAll()">Tout effacer</button>
+        </div>
+        <input type="file" id="impf" accept=".json" style="display:none" onchange="doImport(this)">
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="nb on" data-t="h" onclick="goTab('h')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Accueil
+  </button>
+  <button class="nb" data-t="c" onclick="goTab('c')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    Compta
+  </button>
+  <button class="nb" data-t="i" onclick="goTab('i')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    Assistant IA
+  </button>
+  <button class="nb" data-t="n" onclick="goTab('n')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 22h16a2 2 0 002-2V4a2 2 0 00-2-2H8a2 2 0 00-2 2v2"/><path d="M2 11h10M2 16h10M2 6h6"/></svg>
+    Actualités
+    <div class="nb-badge" id="news-badge">NEW</div>
+  </button>
+  <button class="nb" data-t="p" onclick="goTab('p')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M20 12h2M2 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M12 20v2M12 2v2"/></svg>
+    Plus
+  </button>
+</nav>
+
+<!-- MODAL REVENU -->
+<div class="ov" id="mr" onclick="if(event.target===this)closeMod('mr')">
+<div class="mo" onclick="event.stopPropagation()">
+  <div class="mh"><span class="mt">Ajouter un revenu</span><button class="mx" onclick="closeMod('mr')">✕</button></div>
+  <div class="fg2">
+    <div class="fg"><label>Date *</label><input type="date" id="rdate"></div>
+    <div class="fg"><label>Activité *</label><select id="ract"><option>VTC</option><option>Immobilier</option><option>Manutention</option><option>Autre</option></select></div>
+    <div class="fg"><label>Client / Plateforme</label><input id="rcli" placeholder="Uber, client…"></div>
+    <div class="fg"><label>Montant HT (€) *</label><input type="number" id="rmnt" step="0.01" min="0" placeholder="0.00"></div>
+    <div class="fg"><label>Type</label><select id="rcat"><option>Course VTC</option><option>Commission immobilier</option><option>Prestation manutention</option><option>Bonus plateforme</option><option>Autre</option></select></div>
+    <div class="fg"><label>Statut</label><select id="rst"><option>Encaissé</option><option>En attente</option></select></div>
+    <div class="fg"><label>N° Facture</label><input id="rfac" placeholder="FA-001"></div>
+    <div class="fg"><label>Mois (auto si vide)</label><select id="rmois"><option value="">— Auto —</option></select></div>
+    <div class="fg fw"><label>Notes</label><input id="rnot" placeholder="Description…"></div>
+  </div>
+  <div class="brow"><button class="btn bg" onclick="addRev()">Ajouter</button><button class="btn bgy" onclick="closeMod('mr')">Annuler</button></div>
+</div></div>
+
+<!-- MODAL DEPENSE -->
+<div class="ov" id="md" onclick="if(event.target===this)closeMod('md')">
+<div class="mo" onclick="event.stopPropagation()">
+  <div class="mh"><span class="mt">Ajouter une dépense</span><button class="mx" onclick="closeMod('md')">✕</button></div>
+  <div class="fg2">
+    <div class="fg"><label>Date *</label><input type="date" id="ddate"></div>
+    <div class="fg"><label>Activité liée</label><select id="dact"><option>VTC</option><option>Immobilier</option><option>Manutention</option><option>Commun</option></select></div>
+    <div class="fg"><label>Fournisseur</label><input id="dfou" placeholder="Nom fournisseur"></div>
+    <div class="fg"><label>Montant TTC (€) *</label><input type="number" id="dmnt" step="0.01" min="0" placeholder="0.00"></div>
+    <div class="fg"><label>Catégorie</label>
+      <select id="dcat">
+        <optgroup label="🚗 VTC"><option>Carburant</option><option>Entretien véhicule</option><option>Assurance véhicule</option><option>LOA / Crédit-bail</option><option>Nettoyage véhicule</option><option>Visite technique</option><option>Commission plateforme</option></optgroup>
+        <optgroup label="🏠 Immobilier"><option>Frais réseau immobilier</option><option>Formation immobilier</option><option>Publicité / Annonces</option><option>Déplacements visites</option></optgroup>
+        <optgroup label="📦 Manutention"><option>Matériel manutention</option><option>Location équipement</option></optgroup>
+        <optgroup label="📋 Général"><option>Téléphone / Internet</option><option>Logiciels / Abonnements</option><option>Repas d'affaires</option><option>Formation</option><option>Comptabilité / Juridique</option><option>Autre</option></optgroup>
+      </select>
+    </div>
+    <div class="fg"><label>Mode paiement</label><select id="dmod"><option>CB</option><option>Virement</option><option>Prélèvement</option><option>Espèces</option></select></div>
+    <div class="fg"><label>Déductible</label><select id="dded"><option>100%</option><option>50%</option><option>Non</option></select></div>
+    <div class="fg fw"><label>Notes</label><input id="dnot" placeholder="Description…"></div>
+  </div>
+  <div class="brow"><button class="btn bg" onclick="addDep()">Ajouter</button><button class="btn bgy" onclick="closeMod('md')">Annuler</button></div>
+</div></div>
+
+<!-- MODAL FACTURE -->
+<div class="ov" id="mf" onclick="if(event.target===this)closeMod('mf')">
+<div class="mo" onclick="event.stopPropagation()">
+  <div class="mh"><span class="mt">Nouvelle facture</span><button class="mx" onclick="closeMod('mf')">✕</button></div>
+  <div class="fg2">
+    <div class="fg"><label>N° Facture</label><input id="fnum" placeholder="FA-001"></div>
+    <div class="fg"><label>Activité</label><select id="fact"><option>VTC</option><option>Immobilier</option><option>Manutention</option><option>Autre</option></select></div>
+    <div class="fg"><label>Date émission *</label><input type="date" id="fdate"></div>
+    <div class="fg"><label>Client *</label><input id="fcli"></div>
+    <div class="fg"><label>Montant HT (€) *</label><input type="number" id="fmnt" step="0.01" min="0" placeholder="0.00"></div>
+    <div class="fg"><label>Statut</label><select id="fst"><option>En attente</option><option>Payée</option><option>En retard</option><option>Annulée</option></select></div>
+    <div class="fg"><label>Date échéance</label><input type="date" id="fech"></div>
+    <div class="fg"><label>Date paiement</label><input type="date" id="fpay"></div>
+    <div class="fg fw"><label>Objet</label><input id="fobj" placeholder="Transport client, mission immobilier…"></div>
+  </div>
+  <div class="brow"><button class="btn bg" onclick="addFac()">Créer</button><button class="btn bgy" onclick="closeMod('mf')">Annuler</button></div>
+</div></div>
+
+<!-- MODAL TVA -->
+<div class="ov" id="tva-modal" onclick="if(event.target===this)closeMod('tva-modal')">
+<div class="mo" onclick="event.stopPropagation()">
+  <div class="mh">
+    <div><div class="mt">⚡ Simulateur TVA</div><div style="font-size:12px;color:var(--ink4);margin-top:2px">La franchise TVA est-elle avantageuse pour toi ?</div></div>
+    <button class="mx" onclick="closeMod('tva-modal')">✕</button>
+  </div>
+  <div id="tva-ctx"></div>
+  <div id="tva-res"></div>
+  <div id="tva-chat-m" style="display:none;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;margin-top:13px;padding-top:13px;border-top:1px solid var(--line)"></div>
+  <div style="display:flex;gap:7px;margin-top:11px">
+    <input id="tva-inp" placeholder="Et si mon CA VTC double l'an prochain ?" style="flex:1;font-size:13px;padding:8px 11px" onkeydown="if(event.key==='Enter')sendTVAMsg()">
+    <button id="tva-snd" onclick="sendTVAMsg()" class="chsnd">Envoyer</button>
+  </div>
+  <div style="margin-top:9px;padding:9px 11px;background:var(--line2);border-radius:var(--rs);font-size:11px;color:var(--ink4);line-height:1.5">⚠️ Simulation indicative. Consulte un comptable avant toute décision.</div>
+</div></div>
+
+<script>
+// ══════════════════════════════════════
+// CONSTANTS
+// ══════════════════════════════════════
+const MN=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const API='https://api.anthropic.com/v1/messages';
+const MDL='claude-sonnet-4-20250514';
+
+// App state
+let CY=new Date().getFullYear();
+let AF='all';       // activity filter
+let newsFilter='all';
+let newsLoaded=false;
+let newsData=[];
+let optTipsBuilt=false;
+
+// AI state
+let fB64=null,fMime=null,fObj=null,aiRes=null;
+let docMsgs=[],optMsgs=[],tvaMsgs=[];
+let docBusy=false,optBusy=false,tvaBusy=false,newsBusy=false;
+
+// ══════════════════════════════════════
+// CLOUD STORAGE (persistent across sessions)
+// ══════════════════════════════════════
+// In-memory DB — loaded from window.storage on init
+const DB={};
+
+async function cloudGet(key){
+  try{const r=await window.storage.get(key);return r?JSON.parse(r.value):null;}
+  catch{return null;}
+}
+async function cloudSet(key,val){
+  try{await window.storage.set(key,JSON.stringify(val));}
+  catch(e){console.warn('cloud save failed:',e);}
+}
+async function cloudDel(key){
+  try{await window.storage.delete(key);}catch{}
+}
+
+function dbKey(t,yr){return t+'_'+yr;}
+
+function memGet(t,yr,def){
+  const k=dbKey(t,yr||CY);
+  return DB[k]!==undefined?DB[k]:(def!==undefined?def:[]);
+}
+function memSet(t,yr,data){
+  const k=dbKey(t,yr||CY);
+  DB[k]=data;
+}
+
+// Sync status indicator
+let syncTimer=null;
+function setSyncing(){
+  const d=el('sync-dot');if(!d)return;
+  d.className='sync-dot saving';d.title='Sauvegarde…';
+}
+function setSynced(){
+  const d=el('sync-dot');if(!d)return;
+  d.className='sync-dot';d.title='Synchronisé';
+}
+function setSyncErr(){
+  const d=el('sync-dot');if(!d)return;
+  d.className='sync-dot err';d.title='Erreur de sauvegarde';
+}
+
+// Save data — writes to memory + cloud
+async function saveData(type,data,yr){
+  yr=yr||CY;
+  memSet(type,yr,data);
+  setSyncing();
+  try{
+    await cloudSet(dbKey(type,yr),data);
+    setSynced();
+  }catch{setSyncErr();}
+}
+
+function gD(t){return memGet(t,CY,[]);}
+function gP(){return DB['params']||{nom:'',sir:'',mai:'',adr:'',vtc:'',imm:''};}
+
+// ══════════════════════════════════════
+// INIT — load all data from cloud on startup
+// ══════════════════════════════════════
+async function initApp(){
+  const msgEl=el('splash-msg');
+  const KEYS=['params','doc_hist','news_cache'];
+  const YEARS=[CY-1,CY,CY+1];
+  const TYPES=['revenus','depenses','factures'];
+
+  // Load all years
+  for(const yr of YEARS){
+    for(const t of TYPES){
+      const k=dbKey(t,yr);
+      if(msgEl)msgEl.textContent=`Chargement ${t} ${yr}…`;
+      const data=await cloudGet(k);
+      DB[k]=data||[];
+    }
+  }
+  // Load global keys
+  for(const k of KEYS){
+    if(msgEl)msgEl.textContent=`Chargement ${k}…`;
+    const v=await cloudGet(k);
+    if(v!==null)DB[k]=v;
+  }
+
+  // Fallback: migrate from localStorage if cloud is empty
+  const hasData=TYPES.some(t=>gD(t).length>0);
+  if(!hasData){
+    for(const yr of YEARS){
+      for(const t of TYPES){
+        try{
+          const raw=localStorage.getItem(dbKey(t,yr));
+          if(raw){
+            const parsed=JSON.parse(raw);
+            if(parsed.length){DB[dbKey(t,yr)]=parsed;await cloudSet(dbKey(t,yr),parsed);}
+          }
+        }catch{}
+      }
+    }
+    try{const raw=localStorage.getItem('params');if(raw)DB['params']=JSON.parse(raw);}catch{}
+    try{const raw=localStorage.getItem('doch');if(raw)DB['doc_hist']=JSON.parse(raw);}catch{}
+  }
+
+  // Setup UI
+  initUI();
+  renHome();
+  renHist();
+  if(msgEl)msgEl.textContent='Prêt !';
+  setTimeout(()=>{
+    const s=el('splash');if(s){s.classList.add('hide');setTimeout(()=>s.style.display='none',400);}
+  },300);
+}
+
+// ══════════════════════════════════════
+// UI INIT (selectors, options — run once)
+// ══════════════════════════════════════
+function initUI(){
+  // Year selector
+  const s=el('ysel');
+  const y=new Date().getFullYear();
+  for(let i=y-2;i<=y+1;i++){
+    const o=document.createElement('option');
+    o.value=i;o.textContent=i;if(i===y)o.selected=true;s.appendChild(o);
+  }
+  // Months in rev modal
+  const ms=el('rmois');
+  MN.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;ms.appendChild(o);});
+  // Dep categories filter
+  const dc=el('fdcat');
+  ['Carburant','Entretien véhicule','Assurance véhicule','LOA / Crédit-bail','Commission plateforme','Frais réseau immobilier','Formation immobilier','Publicité','Déplacements','Matériel','Téléphone / Internet','Logiciels / Abonnements','Repas d\'affaires','Comptabilité / Juridique','Autre'].forEach(c=>{
+    const o=document.createElement('option');o.value=c;o.textContent=c;dc.appendChild(o);
+  });
+  // Rev months filter
+  const fm=el('frmois');
+  MN.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;fm.appendChild(o);});
+  // Biz name
+  const p=gP();
+  const b=el('biz');if(b&&p.nom)b.textContent=p.nom;
+  // Upload zone drag events
+  const uz=el('upz');
+  uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('drag');});
+  uz.addEventListener('dragleave',()=>uz.classList.remove('drag'));
+  uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)handleFile(f);});
+}
+
+// ══════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════
+const fmt=n=>(+n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const mid=d=>{if(!d)return'';const i=new Date(d).getMonth();return isNaN(i)?'':MN[i];};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const tod=()=>new Date().toISOString().slice(0,10);
+const el=id=>document.getElementById(id);
+const val=id=>(el(id)||{}).value||'';
+const setV=(id,v)=>{const e=el(id);if(e)e.value=v||'';};
+const rst=(...ids)=>ids.forEach(id=>{const e=el(id);if(!e)return;e.tagName==='SELECT'?e.selectedIndex=0:e.value='';});
+
+function addMsg(cont,txt,cls){
+  const d=document.createElement('div');d.className='msg '+cls;d.textContent=txt;cont.appendChild(d);cont.scrollTop=cont.scrollHeight;return d;
+}
+
+function relDate(ds){
+  if(!ds)return'';
+  const d=new Date(ds),n=new Date();d.setHours(0,0,0,0);n.setHours(0,0,0,0);
+  const diff=Math.round((d-n)/86400000);
+  if(diff===0)return'<span class="dc t">Aujourd\'hui</span>';
+  if(diff===-1)return'<span class="dc p">Hier</span>';
+  if(diff<0&&diff>=-6)return`<span class="dc p">Il y a ${-diff}j</span>`;
+  if(diff<-6)return`<span class="dc p">${ds}</span>`;
+  if(diff===1)return'<span class="dc s">Demain</span>';
+  if(diff<=7)return`<span class="dc s">Dans ${diff}j</span>`;
+  return`<span class="dc p">${ds}</span>`;
+}
+function relDateFac(ds,statut){
+  if(!ds)return'';
+  const d=new Date(ds),n=new Date();d.setHours(0,0,0,0);n.setHours(0,0,0,0);
+  const diff=Math.round((d-n)/86400000);
+  if(diff<0&&statut==='En attente')return`<span class="dc l">Retard ${-diff}j</span>`;
+  return relDate(ds);
+}
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+const PG={h:'ph',c:'pc',i:'pi',n:'pn',p:'pp'};
+function goTab(t){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  el(PG[t]).classList.add('on');
+  document.querySelector(`.nb[data-t="${t}"]`).classList.add('on');
+  if(t==='h')renHome();
+  else if(t==='c'){renRev();renDep();renFac();}
+  else if(t==='i')renHist();
+  else if(t==='n')loadNews();
+  else if(t==='p'){renCot();loadPar();}
+}
+
+function showSub(pg,sub,btn){
+  const cont=el(PG[pg]);if(!cont)return;
+  cont.querySelectorAll('.sp').forEach(p=>p.classList.remove('on'));
+  cont.querySelectorAll('.st').forEach(b=>b.classList.remove('on'));
+  const sp=el(pg+'-'+sub);if(sp)sp.classList.add('on');
+  btn.classList.add('on');
+  if(sub==='rev')renRev();
+  else if(sub==='dep')renDep();
+  else if(sub==='fac')renFac();
+  else if(sub==='cot')renCot();
+  else if(sub==='par')loadPar();
+  else if(sub==='opt')buildOptTips();
+}
+
+function setYr(y){CY=+y;renHome();}
+function setAF(f,e){AF=f;document.querySelectorAll('.ap').forEach(p=>p.classList.remove('on'));e.classList.add('on');renHome();}
+
+// ══════════════════════════════════════
+// HOME DASHBOARD
+// ══════════════════════════════════════
+function renHome(){
+  let rev=gD('revenus'),dep=gD('depenses'),fac=gD('factures');
+  if(AF!=='all'){
+    rev=rev.filter(r=>r.act===AF);
+    dep=dep.filter(d=>d.act===AF||d.act==='Commun');
+  }
+  const tR=rev.reduce((s,r)=>s+(+r.montant||0),0);
+  const tD=dep.reduce((s,d)=>s+(+d.montant||0),0);
+  const net=tR-tD,cot=tR*.228;
+
+  el('kh').innerHTML=`
+    <div class="kpi b"><div class="kl">Chiffre d'affaires</div><div class="kv">${fmt(tR)}</div><div class="ks">${CY}${AF!=='all'?' · '+AF:''}</div></div>
+    <div class="kpi r"><div class="kl">Dépenses</div><div class="kv">${fmt(tD)}</div><div class="ks">Total charges</div></div>
+    <div class="kpi ${net>=0?'g':'r'}"><div class="kl">Résultat net</div><div class="kv">${fmt(net)}</div><div class="ks">${net>=0?'Bénéfice':'Déficit'}</div></div>
+    <div class="kpi a"><div class="kl">Charges soc. est.</div><div class="kv">${fmt(cot)}</div><div class="ks">22.8% du CA</div></div>`;
+
+  const sx=36800,px=Math.min(100,tR/sx*100);
+  el('pvh').innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+      <span style="font-size:11px;font-weight:700;color:var(--amb);text-transform:uppercase;letter-spacing:.5px">Seuil franchise TVA ${CY}</span>
+      <button onclick="openTVASim()" style="background:var(--amb);color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">⚡ Simuler</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
+      <span style="font-size:15px;font-weight:700;color:var(--ink)">${fmt(tR)}</span>
+      <span style="font-size:12px;color:var(--ink3)">/ ${fmt(sx)} · <strong style="color:var(--amb)">${px.toFixed(1)}%</strong></span>
+    </div>
+    <div class="prog"><div class="pb" style="width:${px}%;background:${px>85?'var(--red)':px>70?'var(--amb)':'var(--grn)'}"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:5px;font-size:12px;color:var(--ink3)">
+      <span>À provisionner : <strong style="color:var(--ink)">${fmt(tR*.25)}</strong></span>
+      <span>Reste : <strong style="color:var(--ink)">${fmt(Math.max(0,sx-tR))}</strong></span>
+    </div>`;
+
+  // Monthly table
+  const bm={};MN.forEach(m=>bm[m]={r:0,d:0});
+  gD('revenus').forEach(r=>{if(bm[r.mois])bm[r.mois].r+=(+r.montant||0);});
+  gD('depenses').forEach(d=>{if(bm[d.mois])bm[d.mois].d+=(+d.montant||0);});
+  let rows='<thead><tr><th>Mois</th><th>CA</th><th>Charges</th><th>Résultat</th><th>Cot.</th></tr></thead><tbody>';
+  MN.forEach(m=>{
+    const d=bm[m],n=d.r-d.d;
+    const c=n>0?'color:var(--grn);font-weight:700':n<0?'color:var(--red);font-weight:700':'';
+    rows+=`<tr><td><strong>${m.slice(0,3)}</strong></td><td>${d.r>0?fmt(d.r):'-'}</td><td>${d.d>0?fmt(d.d):'-'}</td><td style="${c}">${d.r>0||d.d>0?fmt(n):'-'}</td><td style="color:var(--ink4)">${d.r>0?fmt(d.r*.228):'-'}</td></tr>`;
+  });
+  const tA=gD('revenus').reduce((s,r)=>s+(+r.montant||0),0);
+  const tB=gD('depenses').reduce((s,d)=>s+(+d.montant||0),0);
+  const netAll=tA-tB;
+  rows+=`<tr style="background:var(--ink);color:#fff"><td style="font-weight:700">Total</td><td style="font-weight:700">${fmt(tA)}</td><td style="font-weight:700">${fmt(tB)}</td><td style="${netAll>=0?'color:#86efac':'color:#fca5a5'};font-weight:700">${fmt(netAll)}</td><td style="color:rgba(255,255,255,.5)">${fmt(tA*.228)}</td></tr>`;
+  el('th').innerHTML=rows+'</tbody>';
+
+  // Alerts
+  const rd=gD('factures').filter(f=>f.statut==='En retard'||f.statut==='En attente');
+  el('alh').innerHTML=rd.length
+    ?rd.map(f=>{const late=f.ech&&new Date()>new Date(f.ech)&&f.statut==='En attente';return`<div class="al ${late?'d':'w'}" style="margin-bottom:8px"><div style="flex:1"><strong>${f.num||'—'} · ${f.cli||''} · ${fmt(f.mnt)}</strong><div style="font-size:12px;margin-top:2px">${f.statut}${f.ech?' · Éch. : '+f.ech:''}</div></div></div>`;}).join('')
+    :'<div class="al s">Aucune alerte en cours</div>';
+
+  requestAnimationFrame(()=>drawChart(bm));
+}
+
+function drawChart(bm){
+  const cv=el('ch');if(!cv||!cv.parentElement)return;
+  const ctx=cv.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.parentElement.clientWidth||300,H=160;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,W,H);
+  const D=MN.map(m=>bm[m].r),D2=MN.map(m=>bm[m].d);
+  const mx=Math.max(...D,...D2,1);
+  const pd={t:14,r:8,b:24,l:50};
+  const cW=W-pd.l-pd.r,cH=H-pd.t-pd.b,gap=cW/12,bW=gap*.34;
+  ctx.strokeStyle='#f1f5f9';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pd.t+cH*(1-i/4);
+    ctx.beginPath();ctx.moveTo(pd.l,y);ctx.lineTo(pd.l+cW,y);ctx.stroke();
+    ctx.fillStyle='#94a3b8';ctx.font='9px sans-serif';ctx.textAlign='right';
+    ctx.fillText((mx*i/4/1000).toFixed(1)+'k',pd.l-5,y+3);
+  }
+  MN.forEach((m,i)=>{
+    const x=pd.l+i*gap+gap/2;
+    if(D[i]>0){ctx.fillStyle='#2563eb';ctx.fillRect(x-bW-1,pd.t+cH-D[i]/mx*cH,bW,D[i]/mx*cH);}
+    if(D2[i]>0){ctx.fillStyle='#f97316';ctx.fillRect(x+1,pd.t+cH-D2[i]/mx*cH,bW,D2[i]/mx*cH);}
+    ctx.fillStyle='#94a3b8';ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillText(m.slice(0,3),x,H-7);
+  });
+  ctx.fillStyle='#2563eb';ctx.fillRect(pd.l,6,8,6);ctx.fillStyle='#334155';ctx.font='9px sans-serif';ctx.textAlign='left';ctx.fillText('CA',pd.l+11,11);
+  ctx.fillStyle='#f97316';ctx.fillRect(pd.l+28,6,8,6);ctx.fillText('Charges',pd.l+39,11);
+}
+
+// ══════════════════════════════════════
+// REVENUS
+// ══════════════════════════════════════
+function renRev(){
+  const rev=gD('revenus');
+  const enc=rev.filter(r=>r.statut==='Encaissé'),att=rev.filter(r=>r.statut==='En attente');
+  el('kr').innerHTML=`
+    <div class="kpi g"><div class="kl">Encaissé</div><div class="kv">${fmt(enc.reduce((s,r)=>s+(+r.montant||0),0))}</div><div class="ks">${enc.length} entrée(s)</div></div>
+    <div class="kpi a"><div class="kl">En attente</div><div class="kv">${fmt(att.reduce((s,r)=>s+(+r.montant||0),0))}</div><div class="ks">${att.length} entrée(s)</div></div>`;
+  const q=(val('qr')||'').toLowerCase(),fm=val('frmois'),fa=val('fract');
+  const f=rev.filter(r=>(q===''||JSON.stringify(r).toLowerCase().includes(q))&&(fm===''||r.mois===fm)&&(fa===''||r.act===fa));
+  if(!f.length){el('tr').innerHTML='<tr><td colspan="6"><div class="emp"><div class="emp-i">💰</div>Aucun revenu enregistré</div></td></tr>';return;}
+  const am={VTC:'v',Immobilier:'m',Manutention:'n'};
+  let h='<thead><tr><th>Date</th><th>Activité</th><th>Client</th><th>Montant</th><th>Statut</th><th></th></tr></thead><tbody>';
+  f.forEach(r=>{
+    h+=`<tr><td>${relDate(r.date)}</td><td><span class="act ${am[r.act]||'c'}">${r.act||''}</span></td><td style="color:var(--ink2)">${r.cli||''}</td><td><strong>${fmt(r.montant)}</strong></td><td><span class="bd ${r.statut==='Encaissé'?'g':'a'}">${r.statut||''}</span></td><td><button class="btn bgy bsm" onclick="delItem('revenus','${r.id}')">✕</button></td></tr>`;
+  });
+  el('tr').innerHTML=h+'</tbody>';
+}
+
+async function addRev(){
+  const d=val('rdate'),m=val('rmnt');if(!d||!m){alert('Date et montant obligatoires');return;}
+  const rev=gD('revenus');
+  rev.unshift({id:uid(),date:d,mois:val('rmois')||mid(d),act:val('ract'),cli:val('rcli'),montant:parseFloat(m)||0,cat:val('rcat'),fac:val('rfac'),statut:val('rst'),not:val('rnot')});
+  await saveData('revenus',rev);
+  rst('rdate','rcli','rmnt','rfac','rnot');el('rmois').value='';
+  closeMod('mr');renRev();renHome();
+}
+
+// ══════════════════════════════════════
+// DEPENSES
+// ══════════════════════════════════════
+function renDep(){
+  const dep=gD('depenses');
+  const tot=dep.reduce((s,d)=>s+(+d.montant||0),0);
+  const bc={};dep.forEach(d=>{bc[d.cat]=(bc[d.cat]||0)+(+d.montant||0);});
+  const top=Object.entries(bc).sort((a,b)=>b[1]-a[1])[0];
+  el('kd').innerHTML=`
+    <div class="kpi r"><div class="kl">Total dépenses</div><div class="kv">${fmt(tot)}</div><div class="ks">${dep.length} entrée(s)</div></div>
+    <div class="kpi a"><div class="kl">Top catégorie</div><div class="kv" style="font-size:13px;margin-top:2px;line-height:1.3">${top?top[0].split('/')[0].trim():'-'}</div><div class="ks">${top?fmt(top[1]):''}</div></div>`;
+  const q=(val('qd')||'').toLowerCase(),fc=val('fdcat');
+  const f=dep.filter(d=>(q===''||JSON.stringify(d).toLowerCase().includes(q))&&(fc===''||d.cat===fc));
+  if(!f.length){el('td').innerHTML='<tr><td colspan="6"><div class="emp"><div class="emp-i">💸</div>Aucune dépense</div></td></tr>';return;}
+  const am={VTC:'v',Immobilier:'m',Manutention:'n'};
+  let h='<thead><tr><th>Date</th><th>Activité</th><th>Fournisseur</th><th>Montant</th><th>Déd.</th><th></th></tr></thead><tbody>';
+  f.forEach(d=>{
+    h+=`<tr><td>${relDate(d.date)}</td><td><span class="act ${am[d.act]||'c'}">${d.act||''}</span></td><td style="color:var(--ink2)">${d.fou||''}</td><td><strong>${fmt(d.montant)}</strong></td><td><span class="bd ${d.ded==='100%'?'g':d.ded==='50%'?'a':'r'}">${d.ded||''}</span></td><td><button class="btn bgy bsm" onclick="delItem('depenses','${d.id}')">✕</button></td></tr>`;
+  });
+  el('td').innerHTML=h+'</tbody>';
+}
+
+async function addDep(){
+  const d=val('ddate'),m=val('dmnt');if(!d||!m){alert('Date et montant obligatoires');return;}
+  const dep=gD('depenses');
+  dep.unshift({id:uid(),date:d,mois:mid(d),act:val('dact'),fou:val('dfou'),montant:parseFloat(m)||0,cat:val('dcat'),mod:val('dmod'),ded:val('dded'),not:val('dnot')});
+  await saveData('depenses',dep);
+  rst('ddate','dfou','dmnt','dnot');
+  closeMod('md');renDep();renHome();
+}
+
+// ══════════════════════════════════════
+// FACTURES
+// ══════════════════════════════════════
+function renFac(){
+  const fac=gD('factures');
+  const p=fac.filter(f=>f.statut==='Payée'),a=fac.filter(f=>f.statut!=='Payée'&&f.statut!=='Annulée');
+  el('kf').innerHTML=`
+    <div class="kpi g"><div class="kl">Payées</div><div class="kv">${fmt(p.reduce((s,f)=>s+(+f.mnt||0),0))}</div><div class="ks">${p.length} facture(s)</div></div>
+    <div class="kpi r"><div class="kl">En attente / retard</div><div class="kv">${fmt(a.reduce((s,f)=>s+(+f.mnt||0),0))}</div><div class="ks">${a.length} facture(s)</div></div>`;
+  const q=(val('qf')||'').toLowerCase(),fs=val('ffst');
+  const f=fac.filter(x=>(q===''||JSON.stringify(x).toLowerCase().includes(q))&&(fs===''||x.statut===fs));
+  if(!f.length){el('tf').innerHTML='<tr><td colspan="6"><div class="emp"><div class="emp-i">🧾</div>Aucune facture</div></td></tr>';return;}
+  const sc={Payée:'g','En attente':'a','En retard':'r',Annulée:'gy'};
+  let h='<thead><tr><th>N°</th><th>Client</th><th>Montant</th><th>Statut</th><th>Échéance</th><th></th></tr></thead><tbody>';
+  f.forEach(x=>{
+    h+=`<tr><td><strong>${x.num||''}</strong></td><td style="color:var(--ink2)">${x.cli||''}</td><td><strong>${fmt(x.mnt)}</strong></td><td><span class="bd ${sc[x.statut]||'gy'}">${x.statut||''}</span></td><td>${relDateFac(x.ech,x.statut)}</td><td><button class="btn bgy bsm" onclick="delItem('factures','${x.id}')">✕</button></td></tr>`;
+  });
+  el('tf').innerHTML=h+'</tbody>';
+}
+
+async function addFac(){
+  const d=val('fdate'),m=val('fmnt'),c=val('fcli');if(!d||!m||!c){alert('Date, client et montant obligatoires');return;}
+  const fac=gD('factures');
+  const num=val('fnum')||'FA-'+(fac.length+1).toString().padStart(3,'0');
+  fac.unshift({id:uid(),num,date:d,mois:mid(d),act:val('fact'),cli:c,mnt:parseFloat(m)||0,statut:val('fst'),ech:val('fech'),pay:val('fpay'),obj:val('fobj')});
+  await saveData('factures',fac);
+  rst('fnum','fdate','fcli','fmnt','fech','fpay','fobj');
+  closeMod('mf');renFac();renHome();
+}
+
+// ══════════════════════════════════════
+// DELETE
+// ══════════════════════════════════════
+async function delItem(type,id){
+  if(!confirm('Supprimer cet élément ?'))return;
+  const data=gD(type).filter(i=>i.id!==id);
+  await saveData(type,data);
+  if(type==='revenus')renRev();
+  else if(type==='depenses')renDep();
+  else if(type==='factures')renFac();
+  renHome();
+}
+
+// ══════════════════════════════════════
+// COTISATIONS
+// ══════════════════════════════════════
+function renCot(){
+  const rev=gD('revenus');
+  const bT={T1:0,T2:0,T3:0,T4:0};
+  rev.forEach(r=>{const m=MN.indexOf(r.mois);if(m<3)bT.T1+=(+r.montant||0);else if(m<6)bT.T2+=(+r.montant||0);else if(m<9)bT.T3+=(+r.montant||0);else if(m<12)bT.T4+=(+r.montant||0);});
+  el('ttaux').innerHTML=`<thead><tr><th>Nature</th><th>Taux</th><th>Base</th></tr></thead><tbody>
+    <tr><td><strong>VTC (BIC)</strong></td><td>22.8%</td><td>CA encaissé</td></tr>
+    <tr><td><strong>Immobilier (BNC)</strong></td><td>22.8%</td><td>CA encaissé</td></tr>
+    <tr><td><strong>Manutention (BIC)</strong></td><td>22.8%</td><td>CA encaissé</td></tr>
+    <tr><td>CFP Formation</td><td>0.2%</td><td>CA annuel</td></tr>
+    <tr><td>Seuil TVA services</td><td colspan="2"><strong>36 800 €</strong>/an</td></tr>
+  </tbody>`;
+  const trs=[{t:'T1',p:'Jan → Mars',dl:`30 avr. ${CY}`},{t:'T2',p:'Avr. → Juin',dl:`31 juil. ${CY}`},{t:'T3',p:'Juil. → Sep.',dl:`31 oct. ${CY}`},{t:'T4',p:'Oct. → Déc.',dl:`31 jan. ${CY+1}`}];
+  el('trimg').innerHTML=trs.map((tr,i)=>{
+    const ca=Object.values(bT)[i],cot=ca*.228;
+    return`<div style="background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">${tr.t} — ${tr.p}</div>
+      <div style="font-size:15px;font-weight:700;color:var(--acc)">${fmt(ca)}</div>
+      <div style="font-size:12px;color:var(--red);margin-top:2px">À déclarer : ${fmt(cot)}</div></div>
+      <div style="text-align:right"><div style="font-size:10px;color:var(--ink4);margin-bottom:3px">Limite</div><div style="font-size:13px;font-weight:600">${tr.dl}</div></div>
+    </div>`;
+  }).join('');
+  const tR=rev.reduce((s,r)=>s+(+r.montant||0),0),sx=36800,px=Math.min(100,tR/sx*100);
+  el('seuilg').innerHTML=`
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:14px;font-weight:700">${fmt(tR)}</span><span style="font-size:13px;color:var(--ink3)">/ ${fmt(sx)}</span></div>
+    <div class="prog"><div class="pb" style="width:${px}%;background:${px>85?'var(--red)':px>70?'var(--amb)':'var(--grn)'}"></div></div>
+    <div style="font-size:12px;color:var(--ink3);margin-top:5px">Restant : <strong style="color:var(--ink)">${fmt(Math.max(0,sx-tR))}</strong></div>
+    ${px>85?'<div class="al d" style="margin-top:9px">Seuil TVA très proche — anticipe avec un comptable</div>':px>70?'<div class="al w" style="margin-top:9px">Tu dépasses 70% du seuil</div>':'<div class="al s" style="margin-top:9px">Seuil TVA confortable</div>'}`;
+}
+
+// ══════════════════════════════════════
+// AI DOCUMENT ANALYZER
+// ══════════════════════════════════════
+const DSYS=`Expert-comptable AE France. Client : auto-entrepreneur VTC (BIC), conseiller immobilier mandataire (BNC), manutention (BIC). Micro-entreprise. Réponds UNIQUEMENT en JSON brut sans backticks :
+{"type_document":"string","icone":"emoji","resume":"1 phrase","activite":"VTC|Immobilier|Manutention|Général","informations_cles":[{"label":"string","valeur":"string"}],"declaration_requise":{"statut":"OUI|NON|SELON_CAS","texte":"1 phrase"},"actions":[{"priorite":"URGENT|IMPORTANT|INFO|OK","titre":"string","detail":"string"}],"comptabilisation":"string","conseil":"string"}`;
+
+function handleFile(f){
+  if(!f)return;fObj=f;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const res=ev.target.result;
+    fB64=res.split(',')[1];
+    fMime=f.type||(f.name.toLowerCase().endsWith('.pdf')?'application/pdf':'image/jpeg');
+    const pt=el('pth');pt.innerHTML=f.type.startsWith('image/')?`<img src="${res}">`:'📄';
+    el('pn').textContent=f.name;el('pm').textContent=`${(f.size/1024).toFixed(0)} Ko`;
+    el('pvb').classList.add('on');
+    el('airr').classList.remove('on');el('chatd').classList.remove('on');
+    docMsgs=[];el('chatdm').innerHTML='';
+  };
+  r.readAsDataURL(f);
+}
+
+function clearFile(){
+  fB64=null;fMime=null;fObj=null;aiRes=null;docMsgs=[];
+  el('pvb').classList.remove('on');el('airr').classList.remove('on');
+  el('spw').classList.remove('on');el('chatd').classList.remove('on');
+  el('finp').value='';el('chatdm').innerHTML='';
+}
+
+async function doAn(){
+  if(!fB64||docBusy)return;
+  docBusy=true;el('banz').disabled=true;
+  el('spw').classList.add('on');el('airr').classList.remove('on');
+  const sm=['Lecture du document…','Identification du type…','Vérification des obligations…','Calcul des actions…'];
+  let si=0;const iv=setInterval(()=>{const e=el('spm');if(e)e.textContent=sm[Math.min(si++,3)];},1100);
+  try{
+    const isImg=fMime.startsWith('image/');
+    const part=isImg?{type:'image',source:{type:'base64',media_type:fMime,data:fB64}}:{type:'document',source:{type:'base64',media_type:'application/pdf',data:fB64}};
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MDL,max_tokens:1000,system:DSYS,messages:[{role:'user',content:[part,{type:'text',text:"Analyse ce document pour mon activité auto-entrepreneur."}]}]})});
+    clearInterval(iv);
+    if(!res.ok)throw new Error('Erreur '+res.status);
+    const data=await res.json();
+    const raw=(data.content||[]).find(c=>c.type==='text')?.text||'';
+    let parsed;
+    try{parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());}
+    catch{parsed={type_document:'Document',icone:'📄',resume:raw,informations_cles:[],declaration_requise:{statut:'SELON_CAS',texte:'Consultez un comptable.'},actions:[],comptabilisation:'',conseil:''};}
+    aiRes=parsed;
+    docMsgs=[{role:'user',content:[part,{type:'text',text:"Analyse ce document."}]},{role:'assistant',content:raw}];
+    await svHist(fObj.name,parsed);
+    renAI(parsed);
+  }catch(e){clearInterval(iv);el('spw').classList.remove('on');alert('Erreur : '+e.message);}
+  docBusy=false;el('banz').disabled=false;
+}
+
+function renAI(d){
+  el('spw').classList.remove('on');
+  el('aico').textContent=d.icone||'📄';
+  el('aitt').textContent=d.type_document||'Document analysé';
+  const am={VTC:'v',Immobilier:'m',Manutention:'n'};
+  el('aisb').innerHTML=(d.activite?`<span class="act ${am[d.activite]||'c'}" style="font-size:10px">${d.activite}</span> `:'')+(d.resume||'');
+  let h='';
+  if(d.informations_cles?.length)h+=`<div class="asec"><div class="asect">Informations clés</div><div class="ig">${d.informations_cles.map(i=>`<div class="ib"><div class="ibl">${i.label}</div><div class="ibv">${i.valeur}</div></div>`).join('')}</div></div>`;
+  if(d.declaration_requise){
+    const s=d.declaration_requise.statut,cls=s==='OUI'?'oui':s==='NON'?'non':'par',em=s==='OUI'?'🔴':s==='NON'?'✅':'🟡',lb=s==='OUI'?'Déclaration obligatoire':s==='NON'?'Rien à déclarer':'Selon le cas';
+    h+=`<div class="asec"><div class="asect">Déclaration</div><div class="dcl ${cls}"><div style="font-size:20px">${em}</div><div><strong style="display:block;margin-bottom:2px">${lb}</strong><span style="font-size:13px">${d.declaration_requise.texte}</span></div></div></div>`;
+  }
+  if(d.actions?.length){
+    const pm={URGENT:['urg','🚨'],IMPORTANT:['imp','⚠️'],INFO:['inf','ℹ️'],OK:['ok','✅']};
+    h+=`<div class="asec"><div class="asect">Actions à faire</div><div class="acl">${d.actions.map(a=>{const[cls,ico]=pm[a.priorite]||['inf','ℹ️'];return`<div class="aci ${cls}"><div style="font-size:15px;flex-shrink:0">${ico}</div><div><strong>${a.titre}</strong>${a.detail}</div></div>`;}).join('')}</div></div>`;
+  }
+  if(d.comptabilisation)h+=`<div class="asec"><div class="asect">Comment l'enregistrer</div><div style="font-size:13px;line-height:1.65;color:var(--ink2)">${d.comptabilisation}</div></div>`;
+  if(d.conseil)h+=`<div class="asec" style="background:var(--accp)"><div class="asect" style="color:var(--acc)">Conseil</div><div style="font-size:13px;line-height:1.65;color:var(--accd)">${d.conseil}</div></div>`;
+  el('aibody').innerHTML=h;
+  el('airr').classList.add('on');el('chatd').classList.add('on');
+  el('chatdm').innerHTML='<div class="msg a">Document analysé ✅ — Pose tes questions.</div>';
+  requestAnimationFrame(()=>el('airr').scrollIntoView({behavior:'smooth',block:'start'}));
+}
+
+async function sendDocMsg(){
+  const inp=el('chatdi'),q=inp.value.trim();if(!q||!aiRes||docBusy)return;
+  docBusy=true;el('chatdsnd').disabled=true;inp.value='';
+  const cont=el('chatdm');addMsg(cont,q,'u');
+  const p=addMsg(cont,'','a');p.innerHTML='<span class="dots"></span>';
+  docMsgs.push({role:'user',content:q});
+  try{
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MDL,max_tokens:800,system:`Expert-comptable AE VTC/immo/manut. Analyse précédente: ${JSON.stringify(aiRes)}. Concis et pratique.`,messages:docMsgs})});
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();
+    const ans=(data.content||[]).find(c=>c.type==='text')?.text||'Pas de réponse.';
+    docMsgs.push({role:'assistant',content:ans});p.textContent=ans;
+  }catch(e){p.textContent='Erreur : '+e.message;}
+  docBusy=false;el('chatdsnd').disabled=false;inp.focus();
+  el('chatdm').scrollTop=el('chatdm').scrollHeight;
+}
+
+// ══════════════════════════════════════
+// AI OPTIMIZER
+// ══════════════════════════════════════
+const OSYS=`Expert-comptable et conseiller financier, spécialiste auto-entrepreneurs français. Client : VTC (BIC), immobilier mandataire (BNC), manutention (BIC). Micro-entreprise, 22.8% URSSAF. Tutoiement, direct, chiffres quand possible. Loi ${new Date().getFullYear()}.`;
+
+function buildOptTips(){
+  if(optTipsBuilt)return;
+  optTipsBuilt=true;
+  const tips=[
+    {ico:'🚗',t:'Déductions VTC',tag:'v',sv:'500–2 000€/an',body:`<ul class="tl"><li data-i="⛽">Carburant : 100% déductible (usage pro — carnet de bord recommandé)</li><li data-i="🔧">Entretien véhicule : 100% déductible</li><li data-i="🛡️">Assurance RC Pro + transport : 100% déductible</li><li data-i="🧹">Nettoyage véhicule : 100% déductible</li><li data-i="📱">Téléphone / data : 50–100% selon usage</li><li data-i="🚗">LOA / crédit-bail : prorata usage professionnel</li><li data-i="⚠️">Commission Uber/Bolt : déductible — déclare le CA brut, pas le net</li></ul><div class="al i" style="margin-top:8px">Si véhicule mixte, note tous tes trajets pro.</div>`},
+    {ico:'🏠',t:'Optimiser l\'immobilier',tag:'m',sv:'Variable',body:`<ul class="tl"><li data-i="🎓">Formations loi Alur : 100% déductibles</li><li data-i="📢">Publicité SeLoger, LeBonCoin… : 100% déductible</li><li data-i="🚗">Déplacements pour visites : déductibles</li><li data-i="🤝">Frais réseau (IAD, Safti…) : 100% déductibles</li></ul><div class="al w" style="margin-top:8px">Commissions immo = BNC — même taux URSSAF mais base de calcul sur CA total.</div>`},
+    {ico:'📊',t:'Optimiser le cumul',tag:'g',sv:'Stratégique',body:`<ul class="tl"><li data-i="💡">Seuil TVA commun : 36 800 € pour les 3 activités ensemble</li><li data-i="📅">Lisse tes encaissements : grosse commission en déc. alourdit le T4</li><li data-i="📦">Manutention + VTC = même régime BIC</li><li data-i="⚖️">Si seuil approché : bascule la plus rentable en SASU/EURL</li></ul>`},
+    {ico:'💰',t:'Réduire les charges',tag:'f',sv:'Jusqu\'à 600€/an',body:`<ul class="tl"><li data-i="🎯">ACRE : exonération partielle les premières années</li><li data-i="📉">Déclare uniquement le CA réellement encaissé</li><li data-i="📅">Mensualisation si CA irrégulier</li><li data-i="🏦">Provisionne 25% de chaque encaissement dès réception</li></ul>`},
+    {ico:'🔮',t:'Anticiper la croissance',tag:'g',sv:'Long terme',body:`<ul class="tl"><li data-i="📊">Au-delà 36 800€ : TVA obligatoire → répercute +20% sur tes tarifs</li><li data-i="🏢">SASU/EURL pertinente vers 50 000€ de CA net annuel</li><li data-i="💼">Comptable en ligne (Indy, Numbr) : ~50€/mois</li></ul>`}
+  ];
+  el('optips').innerHTML=tips.map((t,i)=>`
+    <div class="ocard">
+      <div class="och" onclick="toggleTip(${i})">
+        <h3>${t.ico} ${t.t} <span class="otag ${t.tag}">${t.tag==='v'?'VTC':t.tag==='m'?'IMMO':t.tag==='f'?'FISCAL':'GÉNÉRAL'}</span></h3>
+        <div style="display:flex;align-items:center;gap:6px"><span class="svp">${t.sv}</span><span class="chv" id="cv${i}">▼</span></div>
+      </div>
+      <div class="ocb" id="ocb${i}">${t.body}</div>
+    </div>`).join('');
+}
+
+function toggleTip(i){el('ocb'+i)?.classList.toggle('on');el('cv'+i)?.classList.toggle('on');}
+
+async function askOpt(q){
+  el('qbtns').style.display='none';
+  const cont=el('ocm');cont.style.display='flex';
+  addMsg(cont,q,'u');
+  const p=addMsg(cont,'','a');p.innerHTML='<span class="dots"></span>';
+  optMsgs.push({role:'user',content:q});
+  el('ocsnd').disabled=true;
+  try{
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MDL,max_tokens:1000,system:OSYS,messages:optMsgs})});
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();
+    const ans=(data.content||[]).find(c=>c.type==='text')?.text||'Pas de réponse.';
+    optMsgs.push({role:'assistant',content:ans});p.textContent=ans;
+  }catch(e){p.textContent='Erreur : '+e.message;}
+  el('ocsnd').disabled=false;cont.scrollTop=cont.scrollHeight;
+}
+
+async function sendOpt(){
+  const inp=el('oci'),q=inp.value.trim();if(!q||optBusy)return;
+  optBusy=true;inp.value='';await askOpt(q);optBusy=false;inp.focus();
+}
+
+// ══════════════════════════════════════
+// TVA SIMULATOR
+// ══════════════════════════════════════
+function openTVASim(){
+  el('tva-modal').classList.add('on');
+  if(!el('tva-res').children.length)runTVASim();
+}
+
+function runTVASim(){
+  const rev=gD('revenus'),dep=gD('depenses');
+  const tR=rev.reduce((s,r)=>s+(+r.montant||0),0);
+  const tD=dep.reduce((s,d)=>s+(+d.montant||0),0);
+  const byAct={VTC:{r:0,d:0},Immobilier:{r:0,d:0},Manutention:{r:0,d:0}};
+  rev.forEach(r=>{if(byAct[r.act])byAct[r.act].r+=(+r.montant||0);});
+  dep.forEach(d=>{if(byAct[d.act])byAct[d.act].d+=(+d.montant||0);});
+  const ded100=dep.filter(d=>d.ded==='100%').reduce((s,d)=>s+(+d.montant||0),0);
+  const sx=36800,px=Math.min(100,tR/sx*100);
+  el('tva-ctx').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px">
+      <div style="background:var(--line2);border-radius:var(--rs);padding:11px"><div style="font-size:10px;color:var(--ink4);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">CA ${CY}</div><div style="font-size:17px;font-weight:700;color:var(--acc)">${fmt(tR)}</div><div style="font-size:11px;color:var(--ink4);margin-top:2px">${px.toFixed(1)}% du seuil</div></div>
+      <div style="background:var(--line2);border-radius:var(--rs);padding:11px"><div style="font-size:10px;color:var(--ink4);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Dépenses pro</div><div style="font-size:17px;font-weight:700;color:var(--red)">${fmt(tD)}</div><div style="font-size:11px;color:var(--ink4);margin-top:2px">dont ${fmt(ded100)} à 100%</div></div>
+      <div style="background:var(--line2);border-radius:var(--rs);padding:11px"><div style="font-size:10px;color:var(--ink4);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Restant seuil TVA</div><div style="font-size:17px;font-weight:700;color:${px>85?'var(--red)':px>70?'var(--amb)':'var(--grn)'}">${fmt(Math.max(0,sx-tR))}</div></div>
+      <div style="background:var(--line2);border-radius:var(--rs);padding:11px"><div style="font-size:10px;color:var(--ink4);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">TVA récupérable est.</div><div style="font-size:17px;font-weight:700;color:var(--grn)">${fmt(ded100*0.167)}</div><div style="font-size:11px;color:var(--ink4);margin-top:2px">si régime TVA</div></div>
+    </div>`;
+  doTVASim({ca:tR,dep:tD,ded100,ca_vtc:byAct.VTC.r,ca_immo:byAct.Immobilier.r,ca_manut:byAct.Manutention.r,pct:px.toFixed(1),annee:CY});
+}
+
+async function doTVASim(ctx){
+  if(tvaBusy)return;tvaBusy=true;
+  const r=el('tva-res');
+  r.innerHTML='<div style="text-align:center;padding:18px"><div class="spin" style="margin:0 auto 9px"></div><div style="font-size:13px;color:var(--ink4)">Analyse en cours…</div></div>';
+  const SYS=`Expert-comptable TVA France. Analyse si le passage au régime de TVA serait avantageux pour un AE VTC/immo/manut. Réponds UNIQUEMENT en JSON brut :
+{"verdict":"RESTER_FRANCHISE|PASSER_TVA|A_ETUDIER","titre":"string","resume":"2 phrases","avantages_franchise":[{"point":"string","detail":"string"}],"avantages_tva":[{"point":"string","detail":"string"}],"calcul":{"tva_collectee":"string","tva_deductible":"string","impact_net":"string","explication":"string"},"cas_vtc":{"eligible":"OUI|NON|PARTIEL","explication":"string"},"recommandation":"string","seuil_bascule":"string"}`;
+  try{
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MDL,max_tokens:1200,system:SYS,messages:[{role:'user',content:`Données : CA=${ctx.ca}€ (VTC=${ctx.ca_vtc}€, immo=${ctx.ca_immo}€, manut=${ctx.ca_manut}€), dépenses=${ctx.dep}€ (déductibles 100%=${ctx.ded100}€), seuil TVA atteint à ${ctx.pct}%, année ${ctx.annee}. Analyse.`}]})});
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();
+    const raw=(data.content||[]).find(c=>c.type==='text')?.text||'';
+    let d;try{d=JSON.parse(raw.replace(/```json|```/g,'').trim());}catch{r.innerHTML=`<div class="al d">Erreur de parsing. Réessaie.</div>`;tvaBusy=false;return;}
+    const vC={RESTER_FRANCHISE:{ico:'✅',bg:'var(--grnp)',brd:'var(--grn)',col:'var(--grn)'},PASSER_TVA:{ico:'⚡',bg:'var(--accp)',brd:'var(--acc)',col:'var(--acc)'},A_ETUDIER:{ico:'🔍',bg:'var(--ambp)',brd:'var(--amb)',col:'var(--amb)'}};
+    const v=vC[d.verdict]||vC.A_ETUDIER;
+    tvaMsgs=[{role:'user',content:`Simulation TVA : ${JSON.stringify(ctx)}`},{role:'assistant',content:`Verdict: ${d.verdict}. ${d.recommandation}`}];
+    r.innerHTML=`
+      <div style="background:${v.bg};border:1.5px solid ${v.brd};border-radius:var(--r);padding:13px;margin-bottom:13px;display:flex;gap:10px">
+        <div style="font-size:26px;flex-shrink:0">${v.ico}</div>
+        <div><div style="font-size:14px;font-weight:700;color:${v.col};margin-bottom:4px">${d.titre||''}</div><div style="font-size:13px;line-height:1.55;color:var(--ink2)">${d.resume||''}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px">
+        <div style="background:var(--grnp);border:1px solid var(--grnb);border-radius:var(--r);padding:11px">
+          <div style="font-size:10px;font-weight:700;color:var(--grn);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">✅ Rester franchise</div>
+          ${(d.avantages_franchise||[]).map(a=>`<div style="font-size:12px;margin-bottom:6px;padding-left:8px;border-left:2px solid var(--grn)"><strong style="display:block;color:var(--ink);margin-bottom:1px">${a.point}</strong><span style="color:var(--ink3)">${a.detail}</span></div>`).join('')}
+        </div>
+        <div style="background:var(--accp);border:1px solid #bfdbfe;border-radius:var(--r);padding:11px">
+          <div style="font-size:10px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">⚡ Passer à la TVA</div>
+          ${(d.avantages_tva||[]).map(a=>`<div style="font-size:12px;margin-bottom:6px;padding-left:8px;border-left:2px solid var(--acc)"><strong style="display:block;color:var(--ink);margin-bottom:1px">${a.point}</strong><span style="color:var(--ink3)">${a.detail}</span></div>`).join('')}
+        </div>
+      </div>
+      ${d.calcul?`<div style="background:var(--line2);border-radius:var(--r);padding:12px;margin-bottom:13px">
+        <div style="font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px">Calcul estimatif</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px">
+          <div><div style="font-size:10px;color:var(--ink4);margin-bottom:2px">TVA à collecter</div><div style="font-size:14px;font-weight:700;color:var(--red)">${d.calcul.tva_collectee}</div></div>
+          <div><div style="font-size:10px;color:var(--ink4);margin-bottom:2px">TVA déductible</div><div style="font-size:14px;font-weight:700;color:var(--grn)">${d.calcul.tva_deductible}</div></div>
+          <div style="grid-column:1/-1"><div style="font-size:10px;color:var(--ink4);margin-bottom:2px">Impact net</div><div style="font-size:15px;font-weight:700">${d.calcul.impact_net}</div></div>
+        </div>
+        <div style="font-size:12px;color:var(--ink3);line-height:1.55">${d.calcul.explication}</div>
+      </div>`:''}
+      ${d.cas_vtc?`<div style="background:${d.cas_vtc.eligible==='NON'?'var(--redp)':'var(--ambp)'};border-radius:var(--rs);padding:11px;margin-bottom:13px;border-left:3px solid ${d.cas_vtc.eligible==='NON'?'var(--red)':'var(--amb)'}">
+        <div style="font-size:11px;font-weight:700;margin-bottom:3px">🚗 Cas spécifique VTC — Crédit-bail & TVA</div>
+        <div style="font-size:13px;line-height:1.55;color:var(--ink2)">${d.cas_vtc.explication}</div>
+      </div>`:''}
+      <div style="background:var(--ink);border-radius:var(--r);padding:12px">
+        <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Recommandation</div>
+        <div style="font-size:13px;line-height:1.6;color:#fff">${d.recommandation||''}</div>
+        ${d.seuil_bascule?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:rgba(255,255,255,.5)">Seuil conseillé : <strong style="color:#fff">${d.seuil_bascule}</strong></div>`:''}
+      </div>`;
+  }catch(e){r.innerHTML=`<div class="al d">Erreur : ${e.message}</div>`;}
+  tvaBusy=false;
+}
+
+async function sendTVAMsg(){
+  const inp=el('tva-inp'),q=inp.value.trim();if(!q||tvaBusy||!tvaMsgs.length)return;
+  tvaBusy=true;el('tva-snd').disabled=true;inp.value='';
+  const cont=el('tva-chat-m');cont.style.display='flex';
+  addMsg(cont,q,'u');const p=addMsg(cont,'','a');p.innerHTML='<span class="dots"></span>';
+  tvaMsgs.push({role:'user',content:q});
+  try{
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MDL,max_tokens:800,system:'Expert TVA AE France. Simulation déjà réalisée. Réponds de façon courte et pratique.',messages:tvaMsgs})});
+    const data=await res.json();
+    const ans=(data.content||[]).find(c=>c.type==='text')?.text||'Pas de réponse.';
+    tvaMsgs.push({role:'assistant',content:ans});p.textContent=ans;
+  }catch(e){p.textContent='Erreur : '+e.message;}
+  tvaBusy=false;el('tva-snd').disabled=false;inp.focus();
+  cont.scrollTop=cont.scrollHeight;
+}
+
+// ══════════════════════════════════════
+// NEWS
+// ══════════════════════════════════════
+
+// Static fallback articles — always shown if API fails
+const STATIC_NEWS = [
+  {titre:"Seuil TVA 2025 : 36 800 € pour les prestations de services",categorie:"fiscal",sous_titre:"Applicable à vos 3 activités cumulées",contenu:"Le seuil de franchise en base de TVA reste fixé à 36 800 € pour les prestations de services en 2025. Ce seuil s'applique sur le cumul de vos 3 activités (VTC, immobilier, manutention). Dès que vous le dépassez, vous devez collecter la TVA sur vos factures.",conseil:"Vérifiez votre CA cumulé dans le tableau de bord et activez l'alerte seuil.",importance:"haute",date_relative:"2025"},
+  {titre:"Cotisations URSSAF : taux à 22,8% pour les prestations BIC/BNC",categorie:"social",sous_titre:"VTC, immobilier et manutention concernés",contenu:"Le taux de cotisations sociales pour les auto-entrepreneurs en prestations de services (BIC) et activités libérales (BNC) est maintenu à 22,8% du chiffre d'affaires encaissé. Ce taux s'applique identiquement à vos activités VTC, conseil immobilier et manutention.",conseil:"Provisionnez 25% de chaque encaissement pour couvrir les charges et l'IR.",importance:"haute",date_relative:"2025"},
+  {titre:"VTC : la carte professionnelle doit être renouvelée tous les 5 ans",categorie:"juridique",sous_titre:"Obligation légale — sanction possible en cas de non-renouvellement",contenu:"La carte professionnelle VTC est obligatoire pour exercer. Elle est délivrée par la préfecture et doit être renouvelée tous les 5 ans. Sans renouvellement, vous risquez des amendes et l'immobilisation de votre véhicule lors des contrôles.",conseil:"Vérifiez la date d'expiration de votre carte et anticipez le renouvellement 3 mois avant.",importance:"haute",date_relative:"Important"},
+  {titre:"Uber et Bolt déclarent votre CA à l'URSSAF — vérifiez la cohérence",categorie:"pratique",sous_titre:"Obligation DAC7 : les plateformes transmettent vos revenus",contenu:"Depuis 2023, les plateformes de mise en relation (Uber, Bolt, Heetch…) ont l'obligation de transmettre vos revenus annuels directement à l'URSSAF et à la DGFiP. Si votre déclaration URSSAF ne correspond pas aux données transmises, vous risquez un redressement.",conseil:"Déclarez toujours le CA brut (avant commission plateforme) et conservez vos relevés mensuels.",importance:"haute",date_relative:"Attention"},
+  {titre:"Commission immobilier : vous devez déclarer le montant brut, pas le net",categorie:"fiscal",sous_titre:"Erreur courante chez les mandataires",contenu:"En tant que mandataire immobilier, votre chiffre d'affaires à déclarer correspond aux honoraires bruts perçus, avant déduction des frais de réseau (IAD, Safti, CapiFrance…). Les frais de réseau sont des charges déductibles mais ne doivent pas être soustraits du CA déclaré.",conseil:"Dans l'app, enregistrez le montant brut en revenu et les frais réseau en dépense séparée.",importance:"normale",date_relative:"Pratique"},
+  {titre:"ACRE : exonération de charges les premières années",categorie:"social",sous_titre:"Vérifiez si vous y avez encore droit",contenu:"L'ACRE (Aide à la Création et Reprise d'Entreprise) permet une exonération partielle de cotisations sociales la 1ère année d'activité (50% de réduction). Elle s'obtient automatiquement pour les auto-entrepreneurs sous conditions. Si vous avez démarré récemment, vérifiez votre éligibilité.",conseil:"Consultez votre espace autoentrepreneur.urssaf.fr pour vérifier si vous bénéficiez encore de l'ACRE.",importance:"normale",date_relative:"À vérifier"},
+  {titre:"Déclaration trimestrielle URSSAF : ne ratez pas les délais",categorie:"social",sous_titre:"Pénalités de retard = 5% du montant dû minimum",contenu:"Les déclarations URSSAF trimestrielles sont dues aux dates suivantes : T1 → 30 avril, T2 → 31 juillet, T3 → 31 octobre, T4 → 31 janvier. Le non-respect entraîne une pénalité de 5% du montant dû, plus 0,2% par mois de retard.",conseil:"Utilisez l'onglet Cotisations pour voir votre CA par trimestre et anticiper le montant à payer.",importance:"normale",date_relative:"Trimestres 2025"},
+  {titre:"Manutention : attention au seuil de transport pour compte d'autrui",categorie:"juridique",sous_titre:"Licence nécessaire au-delà d'un certain volume",contenu:"Si votre activité de manutention implique du transport de marchandises pour des clients (déménagement, livraison), une licence de transport peut être requise à partir d'un certain seuil de véhicules et de chiffre d'affaires. La prestation de manutention seule sur site reste libre.",conseil:"Vérifiez si vos prestations incluent du transport ou uniquement de la manutention sur site.",importance:"normale",date_relative:"Réglementation"}
+];
+
+function setNF(f,e){
+  newsFilter=f;
+  document.querySelectorAll('.nf').forEach(function(b){b.classList.remove('on');});
+  e.classList.add('on');
+  renderNews();
+}
+
+async function loadNews(force){
+  if(newsBusy)return;
+
+  // 1. Try cache
+  if(!force && newsLoaded && newsData.length){renderNews();return;}
+  if(!force){
+    const cached=DB['news_cache'];
+    if(cached && Array.isArray(cached) && cached.length>0){
+      newsData=cached;newsLoaded=true;renderNews();return;
+    }
+  }
+
+  // 2. Show static articles immediately — user always sees content
+  newsData = STATIC_NEWS.slice();
+  newsLoaded = true;
+  renderNews();
+
+  // 3. Try enriching with AI in background (non-blocking)
+  newsBusy=true;
+  // Show a small "updating" banner
+  var body=el('news-body');
+  if(body){
+    var banner=document.createElement('div');
+    banner.id='news-updating';
+    banner.style.cssText='background:var(--accp);color:var(--acc);padding:8px 13px;font-size:12px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)';
+    banner.innerHTML='<div class="spin" style="width:14px;height:14px;border-width:2px;flex-shrink:0"></div>Mise à jour avec l\'IA en cours…';
+    var inn=body.querySelector('.inn');
+    if(inn && inn.parentNode) inn.parentNode.insertBefore(banner, inn);
+    else body.insertBefore(banner, body.firstChild);
+  }
+
+  try{
+    var msgs=[{role:'user',content:'Génère exactement 8 actualités JSON pour un auto-entrepreneur français (VTC, immobilier mandataire, manutention) en '+new Date().getFullYear()+'. Format : tableau JSON d\'objets avec champs titre, categorie (fiscal/social/juridique/pratique/marche), sous_titre, contenu (2 phrases), conseil, importance (haute/normale), date_relative. Réponds UNIQUEMENT avec le JSON, sans texte autour.'}];
+    var res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MDL,max_tokens:3000,messages:msgs})});
+    if(res.ok){
+      var data=await res.json();
+      var raw=((data.content||[]).find(function(c){return c.type==='text';})||{}).text||'';
+      if(raw){
+        // Try all extraction methods
+        var articles=null;
+        var attempts=[
+          function(){return JSON.parse(raw.trim());},
+          function(){var m=raw.match(/\[[\s\S]+\]/);return m?JSON.parse(m[0]):null;},
+          function(){var m=raw.match(/```(?:json)?([\s\S]*?)```/);return m?JSON.parse(m[1].trim()):null;}
+        ];
+        for(var i=0;i<attempts.length;i++){
+          try{var r=attempts[i]();if(r&&Array.isArray(r)&&r.length){articles=r;break;}}catch(e){}
+        }
+        if(articles && articles.length>0){
+          newsData=articles;
+          DB['news_cache']=newsData;
+          try{await cloudSet('news_cache',newsData);}catch(e){}
+          el('news-badge').classList.add('show');
+          renderNews();
+        }
+      }
+    }
+  }catch(e){
+    // Silently fail — static articles already shown
+    console.warn('News AI update failed:', e.message);
+  }
+
+  // Remove updating banner
+  var b2=el('news-updating');if(b2)b2.remove();
+  newsBusy=false;
+}
+
+function renderNews(){
+  var filtered = newsFilter==='all' ? newsData : newsData.filter(function(a){return a.categorie===newsFilter;});
+  if(!filtered.length){
+    el('news-body').innerHTML='<div class="inn"><div class="emp"><div class="emp-i">📰</div>Aucun article dans cette catégorie</div></div>';
+    return;
+  }
+  var catLabel={fiscal:'📊 Fiscal',social:'🏛️ Social',juridique:'⚖️ Juridique',pratique:'💡 Pratique',marche:'📈 Marché'};
+  var html='<div class="inn">';
+  for(var i=0;i<filtered.length;i++){
+    var a=filtered[i];
+    var border=a.importance==='haute'?' style="border-left:3px solid var(--acc)"':'';
+    var badge=a.importance==='haute'?'<span style="background:var(--redb);color:var(--red);padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;margin-left:5px">Important</span>':'';
+    var action=a.conseil?'<div class="nc-action"><strong>À faire :</strong> '+a.conseil+'</div>':'';
+    html+='<div class="nc"'+border+'>'
+      +'<div style="margin-bottom:7px"><span class="nc-cat '+(a.categorie||'pratique')+'">'+(catLabel[a.categorie]||a.categorie)+'</span>'+badge+'</div>'
+      +'<div class="nc-title">'+(a.titre||'')+'</div>'
+      +'<div class="nc-sub">'+(a.sous_titre||'')+'</div>'
+      +'<div class="nc-body">'+(a.contenu||'')+'</div>'
+      +action
+      +'<div class="nc-foot"><span>'+(a.date_relative||'2025')+'</span><span style="color:var(--acc);font-weight:600">ComptaAE</span></div>'
+      +'</div>';
+  }
+  html+='</div>';
+  el('news-body').innerHTML=html;
+}
+
+
+// ══════════════════════════════════════
+// HISTORY (persistent)
+// ══════════════════════════════════════
+async function svHist(name,a){
+  const h=DB['doc_hist']||[];
+  h.unshift({name,type:a.type_document||'Document',ico:a.icone||'📄',act:a.activite,date:new Date().toLocaleDateString('fr-FR'),na:a.actions?.length||0,ts:Date.now()});
+  if(h.length>20)h.pop();
+  DB['doc_hist']=h;
+  await cloudSet('doc_hist',h);
+  renHist();
+}
+
+function renHist(){
+  const h=DB['doc_hist']||[];
+  const e=el('histl');if(!e)return;
+  e.innerHTML=h.length
+    ?h.map(i=>`<div class="hist-item"><div style="font-size:20px;flex-shrink:0">${i.ico}</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${i.name}</div><div style="font-size:11px;color:var(--ink4);margin-top:2px">${i.type}${i.act?' · '+i.act:''} · ${i.date} · ${i.na} action(s)</div></div></div>`).join('')
+    :'<div class="emp" style="padding:18px">Aucun document analysé</div>';
+}
+
+// ══════════════════════════════════════
+// PARAMS
+// ══════════════════════════════════════
+function loadPar(){
+  const p=gP();setV('pnom',p.nom);setV('psir',p.sir);setV('pmai',p.mai);setV('padr',p.adr);setV('pvtc',p.vtc);setV('pimm',p.imm);
+}
+
+async function saveP(){
+  const p={nom:val('pnom'),sir:val('psir'),mai:val('pmai'),adr:val('padr'),vtc:val('pvtc'),imm:val('pimm')};
+  DB['params']=p;
+  await cloudSet('params',p);
+  const b=el('biz');if(b&&p.nom)b.textContent=p.nom;
+  alert('Paramètres enregistrés ✓');
+}
+
+// ══════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════
+function openMod(id){
+  el(id).classList.add('on');
+  const dm={mr:'rdate',md:'ddate',mf:'fdate'};
+  const df=el(dm[id]);if(df&&!df.value)df.value=tod();
+}
+function closeMod(id){el(id)?.classList.remove('on');}
+
+function expCSV(type){
+  const data=gD(type);if(!data.length){alert('Aucune donnée');return;}
+  const keys=Object.keys(data[0]).filter(k=>k!=='id');
+  const csv=[keys.join(';'),...data.map(r=>keys.map(k=>`${r[k]||''}`.replace(/;/g,',')).join(';'))].join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download=`${type}_${CY}.csv`;a.click();
+}
+
+function expAll(){
+  const all={revenus:gD('revenus'),depenses:gD('depenses'),factures:gD('factures'),params:gP(),doc_hist:DB['doc_hist']||[]};
+  const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(all,null,2));a.download=`comptaAE_${CY}.json`;a.click();
+}
+
+async function doImport(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=async ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(d.revenus){DB[dbKey('revenus',CY)]=d.revenus;await cloudSet(dbKey('revenus',CY),d.revenus);}
+      if(d.depenses){DB[dbKey('depenses',CY)]=d.depenses;await cloudSet(dbKey('depenses',CY),d.depenses);}
+      if(d.factures){DB[dbKey('factures',CY)]=d.factures;await cloudSet(dbKey('factures',CY),d.factures);}
+      if(d.params){DB['params']=d.params;await cloudSet('params',d.params);}
+      if(d.doc_hist){DB['doc_hist']=d.doc_hist;await cloudSet('doc_hist',d.doc_hist);}
+      alert('Import réussi ✓');renHome();renHist();
+    }catch{alert('Fichier JSON invalide');}
+  };
+  r.readAsText(f);inp.value='';
+}
+
+async function clearAll(){
+  if(!confirm('Effacer TOUTES les données ? Irréversible.'))return;
+  const YEARS=[CY-1,CY,CY+1];
+  for(const yr of YEARS){
+    for(const t of['revenus','depenses','factures']){
+      DB[dbKey(t,yr)]=[];await cloudDel(dbKey(t,yr));
+    }
+  }
+  renHome();alert('Données effacées');
+}
+
+// ══════════════════════════════════════
+// START
+// ══════════════════════════════════════
+initApp();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').then(r=>console.log('SW registered')).catch(e=>console.log('SW error',e));
+  });
+}
+</script>
+</body>
+</html>
