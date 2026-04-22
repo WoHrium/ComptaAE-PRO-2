@@ -1,2 +1,0 @@
-# ComptaAE-PRO-2
-APPLI COMPTABLE
